@@ -1,0 +1,33 @@
+:80 {
+    encode zstd gzip
+
+    handle /_sync_v1/* {
+        reverse_proxy 127.0.0.1:18088
+    }
+
+    handle_path /daily/* {
+        root * /srv/static-site
+        @immutable path /assets/* /share/*
+        header @immutable Cache-Control "public, max-age=31536000, immutable"
+        @status path /status.json /card.json
+        header @status Cache-Control "public, max-age=5, must-revalidate"
+        header ?Cache-Control "public, max-age=10, must-revalidate"
+        header X-Content-Type-Options "nosniff"
+        file_server {
+            precompressed gzip
+        }
+    }
+
+    handle {
+        root * /srv/static-site
+        @immutable path /assets/* /share/*
+        header @immutable Cache-Control "public, max-age=31536000, immutable"
+        @status path /status.json /card.json
+        header @status Cache-Control "public, max-age=5, must-revalidate"
+        header ?Cache-Control "public, max-age=10, must-revalidate"
+        header X-Content-Type-Options "nosniff"
+        file_server {
+            precompressed gzip
+        }
+    }
+}
